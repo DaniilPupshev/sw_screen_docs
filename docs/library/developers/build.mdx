@@ -1,0 +1,66 @@
+---
+title: "Сборка и тестирование"
+description: "Получение исходников 0.4.3, локальная доработка и проверка сборки."
+keywords: ["build.ps1",".NET Framework","SDK","тесты"]
+---
+
+
+## Получить исходники через Git
+
+[Скачать Git-пакет 0.4.3 в ZIP](/downloads/screen-library-0.4.3.zip)
+
+Архив содержит `screen-library.bundle`. Это локальный Git-снимок исходников, тестов и build.ps1 с одним коммитом и меткой `v0.4.3`. В предоставленном проекте отсутствуют адрес удалённого сервера и исходная история Git. Для клонирования скачанного пакета достаточно установленного Git.
+
+Откройте PowerShell в каталоге загрузки. Для новой копии используйте свободное имя каталога.
+
+```powershell
+Expand-Archive -LiteralPath .\screen-library-0.4.3.zip -DestinationPath .\source-043
+git clone .\source-043\screen-library.bundle screen-library
+Set-Location .\screen-library
+git switch -c work/library-card v0.4.3
+git status
+```
+
+Например, для доработки классификации начните с `src/Screen.Library.Domain/LibraryHierarchy.cs` и примеров в `tests/Screen.Library.CadRules.Tests/Program.cs`. Сопоставьте ожидаемые поля с [правилами карточки](/library/admin/cards). Выполните команды сборки и тестов ниже. Проверьте изменения через `git diff`. Сохраняйте выбранные файлы в локальной ветке через `git add` и `git commit`. Файл bundle служит источником клонирования и не принимает отправку изменений.
+
+## Требования
+
+- Windows, .NET SDK, .NET Framework 4.8 Developer Pack.
+- PDM interop `EPDM.Interop.epdm.dll`, совместимый с установленным клиентом.
+- SOLIDWORKS `SolidWorks.Interop.sldworks.dll` и `SolidWorks.Interop.swconst.dll` из `api\redist`. Для SOLIDWORKS-надстройки требуется также `SolidWorks.Interop.swpublished.dll`.
+- Для снимка Git все исправления уже применены. Для раздельных архивов распакуйте базу 0.4 в пустой каталог, скопируйте поверх неё src из 0.4.1, затем по очереди запустите apply.ps1 из 0.4.2 и 0.4.3 с параметром `-Project` и путём к корню проекта. При `Local source differs` сопоставьте локальные изменения с исходной версией перед продолжением. Сценарии сохраняют резервную копию и new-files.txt. При частичном копировании сверьте комплект до сборки.
+
+## Параметры и команды
+
+| Параметр | Источник и назначение |
+| --- | --- |
+| `SCREEN_PDM_SDK_DIR` / `PdmSdkDir` | Каталог PDM interop. Свойство MSBuild получает значение из переменной окружения по умолчанию. |
+| `SCREEN_SW_SDK_DIR` / `SolidWorksSdkDir` | Каталог SOLIDWORKS interop. Свойство MSBuild получает значение из переменной окружения по умолчанию. |
+| `-PdmOnly` | Собирает `dist/PDM`. SW interop всё равно нужны CAD-командам PDM. |
+| Платформа | PDM собирается как AnyCPU, SOLIDWORKS — как x64. |
+| Режим | `build.ps1` собирает Release. `RegisterForComInterop` в проектах отключён. |
+
+Сценарий ищет SDK в окружении процесса, затем в окружении пользователя и под каталогами SOLIDWORKS Corp. При нескольких установках задайте оба SDK явно до сборки. Значения ниже обозначают каталоги, которые нужно заменить фактическими.
+
+```powershell
+$env:SCREEN_PDM_SDK_DIR = 'C:\SDK\SOLIDWORKS PDM'
+$env:SCREEN_SW_SDK_DIR = 'C:\SDK\SOLIDWORKS\api\redist'
+```
+
+<CodeGroup>
+
+```powershell Обе надстройки
+.\build.ps1
+```
+
+```powershell Только PDM
+.\build.ps1 -PdmOnly
+```
+
+```powershell Тесты правил
+dotnet run --project .\tests\Screen.Library.CadRules.Tests\Screen.Library.CadRules.Tests.csproj -c Release
+```
+
+</CodeGroup>
+
+Полная сборка формирует `dist/PDM` и `dist/SW`. Успешный сценарий выводит `Build complete. No registration was performed.`. Тесты завершаются строкой `PASS CAD rules`. Для установки используйте [процедуру развёртывания](/library/admin/deploy).

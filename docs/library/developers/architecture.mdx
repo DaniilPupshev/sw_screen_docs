@@ -1,0 +1,52 @@
+---
+title: "Архитектура и компоненты"
+description: "Входные точки, границы ответственности и взаимодействие с COM API."
+keywords: ["архитектура","COM","проекты"]
+---
+
+
+```mermaid
+flowchart TD
+  EXP["Проводник PDM"] --> PDM["Screen.Pdm.FolderCommands"]
+  SW["SOLIDWORKS"] --> SWA["Screen.SolidWorks.FolderCommands"]
+  PDM --> WINDOWS["Общие Windows-адаптеры"]
+  SWA --> WINDOWS
+  WINDOWS --> APP["Screen.Library.Application"]
+  APP --> DOMAIN["Screen.Library.Domain"]
+  WINDOWS --> DOMAIN
+  WINDOWS --> VAULT["SOLIDWORKS PDM COM API"]
+  WINDOWS --> CAD["SOLIDWORKS COM API"]
+```
+
+Обе надстройки собираются под .NET Framework 4.8. SOLIDWORKS-проект включает общие файлы `Windows/*.cs` через MSBuild `Compile Include`. Слой Windows использует WinForms и вызовы COM в вызывающем UI-потоке. Библиотеки Domain и Application имеют целевую платформу `netstandard2.0`.
+
+| Компонент | Ответственность |
+| --- | --- |
+| `LibraryHierarchy`, `LibraryClassification`, `LibraryNodeKind` | Структура, классификация и разрешённые уровни CAD. |
+| `LibraryCadRules` | Расширения, тип изделия, допустимость локальной версии и формулы. |
+| `LibraryFolderService`, `ILibraryFolderStore`, `LibraryFolderDraft` | Проверка имени и описания, предварительный расчёт, создание и отчёт о частичном результате через адаптер. |
+| `LibraryFolderCommandsAddin` в `LibraryDiagnosticAddin.cs` | `IEdmAddIn5`, команды меню `71203, 71205, 71206, 71208, 71209` и подписки на три события папок. |
+| `SolidWorksFolderCommandsAddin`, `LibraryBrowserDialog` | Интеграция меню SOLIDWORKS и диалог выбора локального представления и папки. |
+| `SolidWorksLibraryLocation`, `LibraryLocationPaths` | Добавление корня в настройку `swFileLocationsDesignLibrary` и проверка сохранённых путей. |
+| `PdmLibrarySession`, `LibrarySessionGuard` | Контекст пользователя, хранилища и представления, повторные проверки сессии и прав. |
+| `PdmLibraryFolderStore`, `PdmFolderMetadataSync`, `PdmLibraryComputedFields` | Разрешение папок по ID, чтение реальной иерархии, запись и пересчёт. |
+| `PdmLibraryFolderCardAudit`, `LibraryDiagnosticDialog`, `LibraryBuildInfo` | Диагностика карточки без записи и сведения о загруженной сборке. |
+| `PdmCadPreparation`, `CadPreparationProperties`, `CadStepLinks` | Координация пакета, вычисления CAD и разрыв ограниченного типа импортных связей. |
+
+В PDM Explorer входной контекст предоставляется в `EdmCmd.mpoVault`. Диалог SOLIDWORKS перечисляет локальные представления, использует `LoginAuto` и проверяет текущую сессию перед операциями. Штатный PDM является владельцем данных и прав.
+
+| Идентификатор | Значение |
+| --- | --- |
+| COM GUID PDM | `1BCF9D29-1728-4A30-B3E7-9226B9E7072C` |
+| COM GUID SOLIDWORKS | `14F9D163-D8FC-4047-BE6D-DA9E5CAC9B87` |
+| Версия приложения PDM | `6` |
+| Поля требуемой версии PDM в `GetAddInInfo` | Major `6`, Minor `4`. Это значения полей регистрации COM-надстройки. |
+| Группа команд SOLIDWORKS | `80411` |
+
+<Columns cols={2}>
+  <Card title="Папочный адаптер" href="/library/developers/folder-api">Проверки, запись и обработка событий.</Card>
+  <Card title="Конвейер CAD" href="/library/developers/cad-pipeline">Реквизиты, зависимости и границы check-in.</Card>
+</Columns>
+
+
+В SOLIDWORKS при подключении надстройки [AutoLibrarySave](/library/developers/auto-save) подписывается на сохранение деталей и сборок. Этот путь работает независимо от открытия браузера библиотеки.
