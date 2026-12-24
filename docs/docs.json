@@ -14,30 +14,30 @@
         "tab": "Руководство",
         "groups": [
           {
-            "group": "SCREEN PDM · 0.4.3",
+            "group": "Начало работы",
             "pages": [
               "index",
-              "library/overview",
-              "glossary"
+              "library/overview"
             ]
           },
           {
-            "group": "Работа конструктора",
+            "group": "Детали и сборки",
             "pages": [
               "library/users/quickstart",
               "library/users/create",
-              "library/users/versions",
-              "library/users/workflow"
+              "library/users/workflow",
+              "library/users/versions"
             ]
           },
           {
-            "group": "Инструменты SCREEN",
+            "group": "Команды и справка",
             "pages": [
               "library/users/interface",
               "library/users/folders",
               "library/users/prepare-cad",
               "library/users/references",
-              "library/users/troubleshooting"
+              "library/users/troubleshooting",
+              "glossary"
             ]
           }
         ]

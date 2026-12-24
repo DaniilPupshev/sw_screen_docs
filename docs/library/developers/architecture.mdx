@@ -5,6 +5,8 @@ keywords: ["архитектура","COM","проекты"]
 ---
 
 
+SCREEN состоит из двух надстроек. Одна добавляет команды в Проводник PDM, другая — в SOLIDWORKS. Обе используют общие адаптеры для операций с хранилищем и файлами моделей. Стрелки на схеме показывают, откуда начинается вызов и к каким компонентам он обращается.
+
 ```mermaid
 flowchart TD
   EXP["Проводник PDM"] --> PDM["Screen.Pdm.FolderCommands"]
@@ -44,8 +46,8 @@ flowchart TD
 | Группа команд SOLIDWORKS | `80411` |
 
 <Columns cols={2}>
-  <Card title="Папочный адаптер" href="/library/developers/folder-api">Проверки, запись и обработка событий.</Card>
-  <Card title="Конвейер CAD" href="/library/developers/cad-pipeline">Реквизиты, зависимости и границы check-in.</Card>
+  <Card title="Карточки папок" href="/library/developers/folder-api">Проверки, запись и обработка событий.</Card>
+  <Card title="Ручная подготовка моделей" href="/library/developers/cad-pipeline">Реквизиты, зависимости и границы check-in.</Card>
 </Columns>
 
 
